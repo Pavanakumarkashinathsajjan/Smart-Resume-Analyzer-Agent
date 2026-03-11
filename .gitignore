@@ -50,7 +50,7 @@ pytest_cache/
 # Environment variables
 # -----------------------------
 .env
-.env.*
+#.env.*
 
 # -----------------------------
 # IDE / Editor files
