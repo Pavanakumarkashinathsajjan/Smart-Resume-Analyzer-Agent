@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Resume Analyzer Agent | AI-Powered Resume Evaluation</title>
+  <meta name="description" content="Analyze your resume against any job description using AI-powered semantic similarity, embedding analysis, and LLM reasoning. Get a match score, skill gap analysis, and actionable improvement suggestions instantly." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+
+  <!-- Animated background -->
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- ── HEADER ───────────────────────────────────────────────── -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">⚡</span>
+        <span class="logo-text">ResumeAI <span class="logo-badge">Agent</span></span>
+      </div>
+      <nav class="header-nav">
+        <a href="/docs" target="_blank" id="api-docs-link">API Docs</a>
+        <a href="/api/health" target="_blank" id="health-link">Health</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ── HERO ─────────────────────────────────────────────────── -->
+  <section class="hero">
+    <h1 class="hero-title">
+      AI Resume Analyzer
+      <span class="hero-highlight">Agent</span>
+    </h1>
+    <p class="hero-subtitle">
+      Multi-step agentic AI powered by semantic embeddings + LLM reasoning.<br/>
+      Get a match score, skill gap analysis &amp; actionable improvements — instantly.
+    </p>
+    <div class="hero-chips">
+      <span class="chip">🧠 Semantic Embeddings</span>
+      <span class="chip">🤖 LLM Reasoning</span>
+      <span class="chip">📊 Match Score</span>
+      <span class="chip">🎯 Skill Gap Analysis</span>
+    </div>
+  </section>
+
+  <!-- ── MAIN CONTENT ──────────────────────────────────────────── -->
+  <main class="main-content">
+
+    <!-- ── INPUT CARD ─────────────────────────────────────────── -->
+    <section class="card input-card" id="input-section">
+      <h2 class="card-title">Upload &amp; Analyze</h2>
+
+      <form id="analysis-form" novalidate>
+
+        <!-- PDF Upload -->
+        <div class="form-group">
+          <label class="form-label" for="resume-input">
+            <span class="label-icon">📄</span> Resume (PDF)
+          </label>
+          <div class="upload-zone" id="upload-zone">
+            <input type="file" id="resume-input" accept=".pdf" hidden />
+            <div class="upload-icon">☁️</div>
+            <div class="upload-text">
+              <strong>Drag &amp; drop your resume</strong> or <span class="upload-link" id="upload-browse-btn">browse</span>
+            </div>
+            <div class="upload-hint">PDF only · Max 10MB</div>
+
+            <!-- File selected state -->
+            <div class="file-selected" id="file-selected-display" hidden>
+              <span class="file-icon">📎</span>
+              <span class="file-name" id="file-name-display">resume.pdf</span>
+              <button type="button" class="file-remove-btn" id="file-remove-btn" title="Remove file">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Job Description -->
+        <div class="form-group">
+          <label class="form-label" for="jd-input">
+            <span class="label-icon">💼</span> Job Description
+          </label>
+          <textarea
+            id="jd-input"
+            class="jd-textarea"
+            placeholder="Paste the full job description here...
+
+Example: We are looking for a Senior Python Engineer with 3+ years of experience in FastAPI, Docker, and AWS. The ideal candidate should have strong skills in machine learning, REST APIs, and database design..."
+            rows="10"
+          ></textarea>
+          <div class="char-counter" id="char-counter">0 characters</div>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn-analyze" id="analyze-btn" disabled>
+          <span class="btn-text">
+            <span class="btn-icon">🔍</span> Analyze Resume
+          </span>
+          <span class="btn-spinner" hidden>
+            <span class="spinner-ring"></span> Analyzing…
+          </span>
+        </button>
+
+      </form>
+    </section>
+
+    <!-- ── RESULTS SECTION ────────────────────────────────────── -->
+    <section id="results-section" hidden>
+
+      <!-- Score Header -->
+      <div class="results-header card" id="score-card">
+        <div class="score-area">
+          <div class="score-gauge-wrapper">
+            <svg class="score-gauge" viewBox="0 0 120 120" id="score-svg">
+              <!-- Background ring -->
+              <circle class="gauge-bg" cx="60" cy="60" r="50" />
+              <!-- Score ring -->
+              <circle class="gauge-fill" id="gauge-fill" cx="60" cy="60" r="50"
+                stroke-dasharray="314.16"
+                stroke-dashoffset="314.16" />
+              <!-- Score text -->
+              <text class="gauge-text" id="gauge-score-text" x="60" y="62" text-anchor="middle">0%</text>
+              <text class="gauge-label" x="60" y="78" text-anchor="middle">Match</text>
+            </svg>
+          </div>
+          <div class="score-details">
+            <div class="alignment-badge" id="alignment-badge">Analyzing...</div>
+            <h2 class="score-headline" id="score-headline">Resume Analysis Complete</h2>
+            <p class="score-subtext" id="score-subtext">Loading results...</p>
+            <div class="score-meta" id="score-meta"></div>
+          </div>
+        </div>
+
+        <!-- Breakdown bars -->
+        <div class="breakdown-bars" id="breakdown-bars">
+          <div class="breakdown-title">Score Breakdown</div>
+          <div class="bars-grid" id="bars-grid"></div>
+        </div>
+      </div>
+
+      <!-- Content Grid -->
+      <div class="results-grid">
+
+        <!-- Strong Skills -->
+        <div class="card results-card" id="strong-skills-card">
+          <h3 class="card-section-title">
+            <span class="section-icon match">✅</span> Strong Skills
+          </h3>
+          <div class="skills-container" id="strong-skills-list"></div>
+        </div>
+
+        <!-- Missing Skills -->
+        <div class="card results-card" id="missing-skills-card">
+          <h3 class="card-section-title">
+            <span class="section-icon missing">⚠️</span> Missing Skills
+          </h3>
+          <div class="skills-container" id="missing-skills-list"></div>
+        </div>
+
+        <!-- Keyword Coverage -->
+        <div class="card results-card" id="keywords-card">
+          <h3 class="card-section-title">
+            <span class="section-icon keyword">🔑</span> Keyword Coverage
+          </h3>
+          <div id="keywords-content">
+            <div class="keyword-row">
+              <span class="keyword-label matched">Matched</span>
+              <div class="keyword-tags" id="matched-keywords-list"></div>
+            </div>
+            <div class="keyword-row">
+              <span class="keyword-label missing">Missing</span>
+              <div class="keyword-tags" id="missing-keywords-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Improvement Suggestions -->
+        <div class="card results-card full-width" id="suggestions-card">
+          <h3 class="card-section-title">
+            <span class="section-icon suggest">💡</span> Improvement Suggestions
+          </h3>
+          <ol class="suggestions-list" id="suggestions-list"></ol>
+        </div>
+
+        <!-- Section Feedback -->
+        <div class="card results-card full-width" id="section-feedback-card">
+          <h3 class="card-section-title">
+            <span class="section-icon feedback">📋</span> Section-by-Section Feedback
+          </h3>
+          <div class="feedback-grid" id="feedback-grid"></div>
+        </div>
+
+      </div>
+
+      <!-- Re-analyze button -->
+      <div class="reanalyze-bar">
+        <button class="btn-reanalyze" id="reanalyze-btn">
+          ↩ Analyze Another Resume
+        </button>
+      </div>
+
+    </section>
+
+    <!-- ── ERROR SECTION ──────────────────────────────────────── -->
+    <div class="error-banner" id="error-banner" hidden>
+      <span class="error-icon">⚠️</span>
+      <span class="error-message" id="error-message">Something went wrong.</span>
+      <button class="error-dismiss" id="error-dismiss-btn">✕</button>
+    </div>
+
+  </main>
+
+  <!-- ── FOOTER ────────────────────────────────────────────────── -->
+  <footer class="site-footer">
+    <p>Smart Resume Analyzer Agent · AI + Embeddings + LLM Reasoning · Built with FastAPI &amp; sentence-transformers</p>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
